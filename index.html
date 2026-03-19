@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Roteiro Bonsai BIM — 3 Meses</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #f7f6f2; --surface: #ffffff; --border: #e4e2da; --border-light: #eeece6;
+    --text: #1a1a18; --muted: #6b6a65; --hint: #a09e98;
+    --m1: #185FA5; --m1-bg: #E6F1FB; --m1-mid: #378ADD;
+    --m2: #085041; --m2-bg: #E1F5EE; --m2-mid: #1D9E75;
+    --m3: #3C3489; --m3-bg: #EEEDFE; --m3-mid: #7F77DD;
+    --green: #1D9E75;
+  }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); padding: 2rem 1.5rem 4rem; max-width: 780px; margin: 0 auto; font-size: 15px; line-height: 1.6; }
+  header { margin-bottom: 1.5rem; }
+  header h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; margin-bottom: 4px; }
+  header p { font-size: 13px; color: var(--muted); }
+
+  .sync-bar { display: flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; margin-bottom: 1.5rem; font-size: 12px; color: var(--muted); }
+  .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--hint); flex-shrink: 0; transition: background 0.3s; }
+  .sync-dot.ok { background: var(--green); }
+  .sync-dot.saving { background: #EF9F27; animation: pulse 0.8s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+  .sync-text { flex: 1; }
+
+  .progress-wrap { margin-bottom: 1.75rem; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1rem 1.25rem; }
+  .progress-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+  .progress-top span:first-child { font-size: 13px; color: var(--muted); }
+  .progress-top span:last-child { font-size: 15px; font-weight: 600; font-family: 'DM Mono', monospace; }
+  .bar-track { height: 6px; background: var(--border); border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; background: var(--green); border-radius: 999px; transition: width 0.4s cubic-bezier(.4,0,.2,1); }
+
+  .legend { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 1.75rem; }
+  .leg { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+  .leg-dot { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+
+  .month { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; margin-bottom: 1rem; overflow: hidden; }
+  .month-head { display: flex; align-items: center; gap: 14px; padding: 1rem 1.25rem; cursor: pointer; user-select: none; transition: background 0.15s; }
+  .month-head:hover { background: var(--bg); }
+  .badge { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; flex-shrink: 0; font-family: 'DM Mono', monospace; }
+  .m1 .badge { background: var(--m1-bg); color: var(--m1); }
+  .m2 .badge { background: var(--m2-bg); color: var(--m2); }
+  .m3 .badge { background: var(--m3-bg); color: var(--m3); }
+  .month-meta { flex: 1; min-width: 0; }
+  .month-meta h2 { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .month-meta p { font-size: 12px; color: var(--muted); margin-top: 1px; }
+  .month-progress { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .mini-bar-track { width: 60px; height: 4px; background: var(--border); border-radius: 999px; overflow: hidden; }
+  .mini-bar-fill { height: 100%; border-radius: 999px; transition: width 0.4s; }
+  .m1 .mini-bar-fill { background: var(--m1-mid); }
+  .m2 .mini-bar-fill { background: var(--m2-mid); }
+  .m3 .mini-bar-fill { background: var(--m3-mid); }
+  .mini-pct { font-size: 12px; color: var(--muted); font-family: 'DM Mono', monospace; min-width: 30px; text-align: right; }
+  .chevron { flex-shrink: 0; width: 16px; height: 16px; color: var(--hint); transition: transform 0.2s; }
+  .chevron.open { transform: rotate(90deg); }
+
+  .month-body { display: none; border-top: 1px solid var(--border-light); }
+  .month-body.open { display: block; }
+  .week { padding: 1rem 1.25rem 0; }
+  .week:last-child { padding-bottom: 1.25rem; }
+  .week-label { font-size: 11px; font-weight: 600; color: var(--hint); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 10px; }
+  .task { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border-light); }
+  .task:last-child { border-bottom: none; }
+  .check { width: 18px; height: 18px; flex-shrink: 0; margin-top: 1px; border-radius: 5px; border: 1.5px solid var(--border); cursor: pointer; transition: all 0.15s; display: flex; align-items: center; justify-content: center; background: transparent; }
+  .check:hover { border-color: var(--green); }
+  .check.done { background: var(--green); border-color: var(--green); }
+  .check.done::after { content: ''; display: block; width: 5px; height: 9px; border: 2px solid white; border-top: none; border-left: none; transform: rotate(45deg) translate(-1px, -1px); }
+  .task-body { flex: 1; min-width: 0; }
+  .task-name { font-size: 14px; color: var(--text); line-height: 1.45; transition: color 0.15s; }
+  .task-name.done { color: var(--hint); text-decoration: line-through; }
+  .task-note { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .tags { display: inline-flex; gap: 4px; flex-wrap: wrap; margin-top: 5px; }
+  .tag { font-size: 11px; font-weight: 500; padding: 2px 7px; border-radius: 999px; white-space: nowrap; }
+  .tag-b { background: #E6F1FB; color: #0C447C; }
+  .tag-e { background: #F1EFE8; color: #444441; }
+  .tag-p { background: #EAF3DE; color: #27500A; }
+  .tag-d { background: #EEEDFE; color: #3C3489; }
+  .week-sep { border: none; border-top: 1px solid var(--border-light); margin: 0 1.25rem; }
+  footer { text-align: center; font-size: 12px; color: var(--hint); margin-top: 2.5rem; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Roteiro Bonsai BIM — 3 Meses</h1>
+  <p>Do zero ao fluxo completo: IFC nativo · 5D custos · 4D cronograma · relatórios para obra pública</p>
+</header>
+
+<div class="sync-bar">
+  <div class="sync-dot" id="sync-dot"></div>
+  <span class="sync-text" id="sync-text">Carregando progresso salvo...</span>
+</div>
+
+<div class="progress-wrap">
+  <div class="progress-top"><span>Progresso geral</span><span id="pct-global">0%</span></div>
+  <div class="bar-track"><div class="bar-fill" id="bar-global" style="width:0%"></div></div>
+</div>
+
+<div class="legend">
+  <div class="leg"><div class="leg-dot" style="background:#185FA5"></div>Bonsai BIM</div>
+  <div class="leg"><div class="leg-dot" style="background:#444441"></div>Ferramenta externa</div>
+  <div class="leg"><div class="leg-dot" style="background:#27500A"></div>Prática</div>
+  <div class="leg"><div class="leg-dot" style="background:#3C3489"></div>Entrega</div>
+</div>
+
+<!-- MÊS 1 -->
+<div class="month m1" id="m1">
+  <div class="month-head" onclick="toggle('m1')">
+    <div class="badge">M1</div>
+    <div class="month-meta"><h2>Mês 1 — Fundamentos do Bonsai e IFC</h2><p>Modelar em IFC nativo e entender a estrutura do modelo</p></div>
+    <div class="month-progress"><div class="mini-bar-track"><div class="mini-bar-fill" id="bar-m1" style="width:0%"></div></div><div class="mini-pct" id="pct-m1">0%</div></div>
+    <svg class="chevron" id="chev-m1" viewBox="0 0 16 16" fill="none"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+  <div class="month-body open" id="body-m1">
+    <div class="week">
+      <div class="week-label">Semana 1 — Instalação e orientação</div>
+      <div class="task"><div class="check" data-id="t01" onclick="check(this)"></div><div class="task-body"><div class="task-name">Instalar Blender + addon Bonsai BIM</div><div class="task-note">bonsaibim.org — siga o guia de instalação oficial</div><div class="tags"><span class="tag tag-b">Bonsai</span></div></div></div>
+      <div class="task"><div class="check" data-id="t02" onclick="check(this)"></div><div class="task-body"><div class="task-name">Assistir: série "Getting Started" no YouTube oficial</div><div class="task-note">Canal IfcOpenShell — primeiros 4 vídeos</div><div class="tags"><span class="tag tag-b">Bonsai</span></div></div></div>
+      <div class="task"><div class="check" data-id="t03" onclick="check(this)"></div><div class="task-body"><div class="task-name">Entender a diferença entre modelagem BIM e modelagem 3D comum</div><div class="task-note">Todo elemento precisa de tipo, material e propriedades — não é só geometria</div><div class="tags"><span class="tag tag-p">Prática</span></div></div></div>
+    </div>
+    <hr class="week-sep">
+    <div class="week">
+      <div class="week-label">Semana 2 — Primeiros elementos IFC</div>
+      <div class="task"><div class="check" data-id="t04" onclick="check(this)"></div><div class="task-body"><div class="task-name">Criar: IfcWall, IfcSlab, IfcColumn, IfcBeam</div><div class="task-note">Use o painel "IFC Classes" — cada elemento tem seu tipo correto</div><div class="tags"><span class="tag tag-b">Bonsai</span></div></div></div>
+      <div class="task"><div class="check" data-id="t05" onclick="check(this)"></div><div class="task-body"><div class="task-name">Atribuir propriedades (Psets) aos elementos</div><div class="task-note">Material, espessura, resistência — base do quantitativo</div><div class="tags"><span class="tag tag-b">Bonsai</span></div></div></div>
+      <div class="task"><div class="check" data-id="t06" onclick="check(this)"></div><div class="task-body"><div class="task-name">Exportar primeiro arquivo .ifc e abrir no IFC.js Viewer</div><div class="task-note">viewer.ifcopenshell.org — valide se o modelo está correto</div><div class="tags"><span class="tag tag-e">Externo</span></div></div></div>
+    </div>
+    <hr class="week-sep">
+    <div class="week">
+      <div class="week-label">Semana 3 — Organização do modelo</div>
+      <div class="task"><div class="check" data-id="t07" onclick="check(this)"></div><div class="task-body"><div class="task-name">Aprender: IfcProject → IfcSite → IfcBuilding → IfcStorey</div><div class="task-note">Hierarquia obrigatória — projetos públicos exigem modelo bem estruturado</div><div class="tags"><span class="tag tag-b">Bonsai</span></div></div></div>
+      <div class="task"><div class="check" data-id="t08" onclick="check(this)"></div><div class="task-body"><div class="task-name">Classificar elementos com sistema de classificação (Uniclass ou Omniclass)</div><div class="task-note">Painel "Classification" — necessário para vincular ao SINAPI depois</div><div class="tags"><span class="tag tag-b">Bonsai</span></div></div></div>
+    </div>
+    <hr class="week-sep">
+    <div class="week">
+      <div class="week-label">Semana 4 — Projeto prático (apartamento)</div>
+      <div class="task"><div class="check" data-id="t09" onclick="check(this)"></div><div class="task-body"><div class="task-name">Modelar apartamento completo: paredes, lajes, esquadrias, escada</div><div class="task-note">Foco em disciplina: 1 pavimento tipo + cobertura</div><div class="tags"><span class="tag tag-p">Prática</span></div></div></div>
+      <div class="task"><div class="check" data-id="t10" onclick="check(this)"></div><div class="task-body"><div class="task-name">Exportar IFC e validar quantitativos no painel Bonsai</div><div class="task-note">Você deve conseguir extrair m² de parede, m² de laje, un. de porta</div><div class="tags"><span class="tag tag-d">Entrega</span></div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- MÊS 2 -->
+<div class="month m2" id="m2">
+  <div class="month-head" onclick="toggle('m2')">
+    <div class="badge">M2</div>
+    <div class="month-meta"><h2>Mês 2 — Orçamento 5D e cronograma 4D</h2><p>Vincular custos e tempo ao modelo — o coração do controle de obra</p></div>
+    <div class="month-progress"><div class="mini-bar-track"><div class="mini-bar-fill" id="bar-m2" style="width:0%"></div></div><div class="mini-pct" id="pct-m2">0%</div></div>
+    <svg class="chevron" id="chev-m2" viewBox="0 0 16 16" fill="none"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+  <div class="month-body" id="body-m2">
+    <div class="week">
+      <div class="week-label">Semana 5 — Cost Scheduling no Bonsai</div>
+      <div class="task"><div class="check" data-id="t11" onclick="check(this)"></div><div class="task-body"><div class="task-name">Abrir painel "Cost and Scheduling" no Bonsai</div><div class="task-note">Criar um IfcCostSchedule vinculado ao modelo do apartamento</div><div class="tags"><span class="tag tag-b">Bonsai</span></div></div></div>
+      <div class="task"><div class="check" data-id="t12" onclick="check(this)"></div><div class="task-body"><div class="task-name">Atribuir custo unitário a cada elemento (R$/m², R$/un.)</div><div class="task-note">Use valores reais do SINAPI — baixe a tabela em caixa.gov.br</div><div class="tags"><span class="tag tag-b">Bonsai</span></div></div></div>
+      <div class="task"><div class="check" data-id="t13" onclick="check(this)"></div><div class="task-body"><div class="task-name">Verificar se o custo total calculado é coerente</div><div class="task-note">Bonsai calcula automaticamente: quantidade × custo unitário</div><div class="tags"><span class="tag tag-p">Prática</span></div></div></div>
+    </div>
+    <hr class="week-sep">
+    <div class="week">
+      <div class="week-label">Semana 6 — Orçamento externo com QiVisus</div>
+      <div class="task"><div class="check" data-id="t14" onclick="check(this)"></div><div class="task-body"><div class="task-name">Instalar QiVisus (AltoQi) e importar seu IFC</div><div class="task-note">altoqi.com.br — versão trial gratuita</div><div class="tags"><span class="tag tag-e">Externo</span></div></div></div>
+      <div class="task"><div class="check" data-id="t15" onclick="check(this)"></div><div class="task-body"><div class="task-name">Extrair quantitativos automáticos do modelo no QiVisus</div><div class="task-note">Conferir se os números batem com o que o Bonsai mostrou</div><div class="tags"><span class="tag tag-e">Externo</span></div></div></div>
+      <div class="task"><div class="check" data-id="t16" onclick="check(this)"></div><div class="task-body"><div class="task-name">Vincular itens do modelo às composições SINAPI</div><div class="task-note">Gera o orçamento no formato exigido por licitações públicas</div><div class="tags"><span class="tag tag-d">Entrega</span></div></div></div>
+    </div>
+    <hr class="week-sep">
+    <div class="week">
+      <div class="week-label">Semana 7 — Cronograma 4D básico</div>
+      <div class="task"><div class="check" data-id="t17" onclick="check(this)"></div><div class="task-body"><div class="task-name">Criar tarefas de obra no painel de Work Schedules do Bonsai</div><div class="task-note">Fundação → estrutura → alvenaria → cobertura → acabamento</div><div class="tags"><span class="tag tag-b">Bonsai</span></div></div></div>
+      <div class="task"><div class="check" data-id="t18" onclick="check(this)"></div><div class="task-body"><div class="task-name">Vincular elementos IFC às tarefas (IfcRelAssignsToProcess)</div><div class="task-note">Cada parede, laje, pilar fica "sabendo" quando será executado</div><div class="tags"><span class="tag tag-b">Bonsai</span></div></div></div>
+    </div>
+    <hr class="week-sep">
+    <div class="week">
+      <div class="week-label">Semana 8 — 4D no BEXEL Manager</div>
+      <div class="task"><div class="check" data-id="t19" onclick="check(this)"></div><div class="task-body"><div class="task-name">Instalar BEXEL Manager e importar IFC</div><div class="task-note">bexelmanager.com — gratuito, roda no Windows</div><div class="tags"><span class="tag tag-e">Externo</span></div></div></div>
+      <div class="task"><div class="check" data-id="t20" onclick="check(this)"></div><div class="task-body"><div class="task-name">Criar simulação 4D: visualizar o avanço mês a mês</div><div class="task-note">O modelo muda de cor conforme o cronograma — cinza = não iniciado, verde = concluído</div><div class="tags"><span class="tag tag-p">Prática</span></div></div></div>
+      <div class="task"><div class="check" data-id="t21" onclick="check(this)"></div><div class="task-body"><div class="task-name">Gerar relatório de avanço físico do apartamento</div><div class="task-note">Primeiro relatório real: % por pavimento e por disciplina</div><div class="tags"><span class="tag tag-d">Entrega</span></div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- MÊS 3 -->
+<div class="month m3" id="m3">
+  <div class="month-head" onclick="toggle('m3')">
+    <div class="badge">M3</div>
+    <div class="month-meta"><h2>Mês 3 — Escala para projetos públicos</h2><p>Aplicar o fluxo em escola ou piscina, com relatórios para prefeitura</p></div>
+    <div class="month-progress"><div class="mini-bar-track"><div class="mini-bar-fill" id="bar-m3" style="width:0%"></div></div><div class="mini-pct" id="pct-m3">0%</div></div>
+    <svg class="chevron" id="chev-m3" viewBox="0 0 16 16" fill="none"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+  <div class="month-body" id="body-m3">
+    <div class="week">
+      <div class="week-label">Semana 9 — Modelo federado (múltiplas disciplinas)</div>
+      <div class="task"><div class="check" data-id="t22" onclick="check(this)"></div><div class="task-body"><div class="task-name">Criar modelos separados: arquitetura, estrutura, instalações</div><div class="task-note">Cada disciplina = 1 arquivo IFC — federação mantém tudo separado e rastreável</div><div class="tags"><span class="tag tag-b">Bonsai</span></div></div></div>
+      <div class="task"><div class="check" data-id="t23" onclick="check(this)"></div><div class="task-body"><div class="task-name">Federar os modelos no BEXEL ou no próprio Bonsai</div><div class="task-note">O modelo federado é o que vai para a obra — visão completa do projeto</div><div class="tags"><span class="tag tag-p">Prática</span></div></div></div>
+    </div>
+    <hr class="week-sep">
+    <div class="week">
+      <div class="week-label">Semana 10 — Simulação de obra real</div>
+      <div class="task"><div class="check" data-id="t24" onclick="check(this)"></div><div class="task-body"><div class="task-name">Simular 2 meses de obra: marcar % de avanço por elemento</div><div class="task-note">Ex: "laje do térreo: 60% concluída" — atualizar no BEXEL</div><div class="tags"><span class="tag tag-p">Prática</span></div></div></div>
+      <div class="task"><div class="check" data-id="t25" onclick="check(this)"></div><div class="task-body"><div class="task-name">Comparar planejado vs. executado no modelo 4D</div><div class="task-note">Identificar elementos atrasados — visualização por cor no modelo</div><div class="tags"><span class="tag tag-p">Prática</span></div></div></div>
+    </div>
+    <hr class="week-sep">
+    <div class="week">
+      <div class="week-label">Semana 11 — Relatórios para órgão público</div>
+      <div class="task"><div class="check" data-id="t26" onclick="check(this)"></div><div class="task-body"><div class="task-name">Gerar relatório de medição mensal com % de avanço</div><div class="task-note">Formato que fiscal de prefeitura aceita: modelo + tabela + curva S</div><div class="tags"><span class="tag tag-d">Entrega</span></div></div></div>
+      <div class="task"><div class="check" data-id="t27" onclick="check(this)"></div><div class="task-body"><div class="task-name">Gerar planilha orçamentária no padrão de licitação pública</div><div class="task-note">QiVisus + SINAPI — exportar em .xlsx com BDI e encargos sociais</div><div class="tags"><span class="tag tag-e">Externo</span></div></div></div>
+    </div>
+    <hr class="week-sep">
+    <div class="week">
+      <div class="week-label">Semana 12 — Entrega final e revisão do fluxo</div>
+      <div class="task"><div class="check" data-id="t28" onclick="check(this)"></div><div class="task-body"><div class="task-name">Documentar seu fluxo de trabalho (checklist pessoal)</div><div class="task-note">O que fazer na ordem certa — vai economizar horas em cada projeto novo</div><div class="tags"><span class="tag tag-p">Prática</span></div></div></div>
+      <div class="task"><div class="check" data-id="t29" onclick="check(this)"></div><div class="task-body"><div class="task-name">Aplicar o fluxo completo em um projeto modelo de escola ou piscina</div><div class="task-note">Modelo IFC + orçamento SINAPI + cronograma 4D + relatório de avanço</div><div class="tags"><span class="tag tag-d">Entrega</span></div></div></div>
+    </div>
+  </div>
+</div>
+
+<footer>Roteiro Bonsai BIM · progresso salvo na nuvem</footer>
+
+<script>
+const MONTHS = ['m1','m2','m3'];
+const STORAGE_KEY = 'bonsai_roteiro_v2';
+let saveTimer = null;
+
+function setSyncStatus(status, msg) {
+  const dot = document.getElementById('sync-dot');
+  const txt = document.getElementById('sync-text');
+  dot.className = 'sync-dot ' + (status === 'ok' ? 'ok' : status === 'saving' ? 'saving' : '');
+  txt.textContent = msg;
+}
+
+function toggle(id) {
+  document.getElementById('body-' + id).classList.toggle('open');
+  document.getElementById('chev-' + id).classList.toggle('open');
+}
+
+function check(el) {
+  el.classList.toggle('done');
+  el.nextElementSibling.querySelector('.task-name').classList.toggle('done');
+  updateProgress();
+  scheduleSave();
+}
+
+function countMonth(id) {
+  const body = document.getElementById('body-' + id);
+  return { all: body.querySelectorAll('.check').length, done: body.querySelectorAll('.check.done').length };
+}
+
+function updateProgress() {
+  let totalAll = 0, totalDone = 0;
+  MONTHS.forEach(id => {
+    const { all, done } = countMonth(id);
+    totalAll += all; totalDone += done;
+    const pct = all > 0 ? Math.round((done / all) * 100) : 0;
+    document.getElementById('bar-' + id).style.width = pct + '%';
+    document.getElementById('pct-' + id).textContent = pct + '%';
+  });
+  const gPct = totalAll > 0 ? Math.round((totalDone / totalAll) * 100) : 0;
+  document.getElementById('bar-global').style.width = gPct + '%';
+  document.getElementById('pct-global').textContent = gPct + '%';
+}
+
+function getState() {
+  const state = {};
+  document.querySelectorAll('.check').forEach(c => { state[c.dataset.id] = c.classList.contains('done') ? 1 : 0; });
+  return state;
+}
+
+function applyState(state) {
+  document.querySelectorAll('.check').forEach(c => {
+    const done = state[c.dataset.id] === 1;
+    c.classList.toggle('done', done);
+    c.nextElementSibling.querySelector('.task-name').classList.toggle('done', done);
+  });
+}
+
+function scheduleSave() {
+  setSyncStatus('saving', 'Salvando...');
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveToCloud, 800);
+}
+
+async function saveToCloud() {
+  try {
+    const state = getState();
+    if (window.storage) {
+      await window.storage.set(STORAGE_KEY, JSON.stringify(state));
+      const now = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      setSyncStatus('ok', 'Salvo na nuvem às ' + now + ' · sincronizado em todos os dispositivos');
+    } else {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      setSyncStatus('ok', 'Salvo localmente (nuvem indisponível)');
+    }
+  } catch(e) {
+    setSyncStatus('', 'Erro ao salvar — tente novamente');
+  }
+}
+
+async function loadFromCloud() {
+  setSyncStatus('', 'Carregando progresso salvo...');
+  try {
+    let saved = null;
+    if (window.storage) {
+      const result = await window.storage.get(STORAGE_KEY);
+      if (result) saved = JSON.parse(result.value);
+    }
+    if (!saved) {
+      const local = localStorage.getItem(STORAGE_KEY);
+      if (local) saved = JSON.parse(local);
+    }
+    if (saved) {
+      applyState(saved);
+      const done = Object.values(saved).filter(v => v === 1).length;
+      setSyncStatus('ok', 'Progresso carregado — ' + done + ' tarefas concluídas');
+    } else {
+      setSyncStatus('ok', 'Novo roteiro — marque as tarefas conforme avança');
+    }
+  } catch(e) {
+    setSyncStatus('', 'Não foi possível carregar — começando do zero');
+  }
+  updateProgress();
+}
+
+loadFromCloud();
+</script>
+</body>
+</html>
